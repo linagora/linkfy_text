@@ -66,4 +66,53 @@ void main() {
       });
     });
   });
+  group('constructMatrixRegExpFromLinkType phone boundaries', () {
+    List<String> phonesIn(String message) {
+      final regExp = constructMatrixRegExpFromLinkType([
+        LinkType.url,
+        LinkType.phone,
+      ]);
+      return regExp
+          .allMatches(message)
+          .map((match) => match.group(0)!)
+          .where((value) => getMatrixMatchedType(value) == LinkType.phone)
+          .toList();
+    }
+
+    group('GIVEN digits glued to letters\n', () {
+      const messages = [
+        'SKU0123456789ABC',
+        'ref SKU0123456789ABC please',
+        'SKU0123456789',
+        '0123456789ABC',
+        'order_0123456789',
+      ];
+
+      for (final message in messages) {
+        test(
+            'WHEN matching "$message" '
+            'THEN no phone is found', () {
+          expect(phonesIn(message), isEmpty);
+        });
+      }
+    });
+
+    group('GIVEN a standalone phone number\n', () {
+      const cases = {
+        '+33 6 12 34 56 78': '+33 6 12 34 56 78',
+        '0612345678': '0612345678',
+        'Call me at 0612345678 tonight': '0612345678',
+        'Call me at +33 6 12 34 56 78': '+33 6 12 34 56 78',
+        'Ref: 0612345678.': '0612345678',
+      };
+
+      cases.forEach((message, phone) {
+        test(
+            'WHEN matching "$message" '
+            'THEN "$phone" is found', () {
+          expect(phonesIn(message).map((value) => value.trim()), [phone]);
+        });
+      });
+    });
+  });
 }

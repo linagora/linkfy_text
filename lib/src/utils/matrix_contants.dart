@@ -94,14 +94,18 @@ class MatrixConstants {
   /// There can also be punctuation between the digts.
   /// Regex to find possible phone number candidates in a string.
   /// This regex tries to match all phone numbers.
-  static const String phoneRegExp = r'\(?[' +
+  static const String phoneRegExp = r'(?<![\w' +
+      _digits +
+      r'])\(?[' +
       _plus +
       _digits +
       r'](?:[' +
       _punctuation +
       r']{0,3}[' +
       _digits +
-      r']){7,15}';
+      r']){7,15}(?![\w' +
+      _digits +
+      r'])';
 
   static String urlRegExp = r'((?:' +
       kAllSchemes.join('|') +
